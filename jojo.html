@@ -23,6 +23,7 @@ const P=[["daisy","Marie"],["rocker","Julien"],["jojo","Jojo"],["mona","Mona"]];
 const mv=document.getElementById("mv"),pick=document.getElementById("pick"),load=document.getElementById("load");
 function show(f,push){
   const p=P.find(x=>x[0]===f)||P[0];
+  if(mv.getAttribute("src")===p[0]+".glb?v=3")return;
   load.style.display="flex";msg.textContent="Chargement…";clearTimeout(timer);
   timer=setTimeout(()=>fail("Ça prend du temps… Vérifie la connexion internet."),45000);
   mv.src=p[0]+".glb?v=3";mv.alt=p[1]+" en 3D";
