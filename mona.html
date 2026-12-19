@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kanård ♥</title>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script type="module" src="model-viewer.min.js?v=2"></script>
 <style>html,body{margin:0;height:100%;background:#fdf8f3;font-family:system-ui,sans-serif;overflow:hidden}
 model-viewer{width:100vw;height:100dvh;--poster-color:transparent}
 .top{position:fixed;top:12px;left:0;right:0;text-align:center;z-index:2}
@@ -11,27 +11,33 @@ model-viewer{width:100vw;height:100dvh;--poster-color:transparent}
 .pick button{border:1.5px solid #d04052;background:#fff;color:#d04052;border-radius:999px;font-size:14px;font-weight:600;padding:6px 12px;cursor:pointer}
 .pick button.on{background:#d04052;color:#fff}
 #ar{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border:0;border-radius:999px;background:#d04052;color:#fff;font-size:17px;font-weight:600;padding:12px 22px;box-shadow:0 3px 10px #0003;white-space:nowrap}
-.load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#a07c7c;font-size:15px;pointer-events:none}</style></head>
+.load{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:#a07c7c;font-size:15px;text-align:center;padding:0 30px}
+.load button{border:0;border-radius:999px;background:#d04052;color:#fff;font-size:15px;font-weight:600;padding:9px 18px}</style></head>
 <body>
 <div class="top"><div class="n"><b id="name"></b> <span>♥</span></div>
 <div class="pick" id="pick"></div></div>
-<model-viewer id="mv" alt="Personnage en 3D" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" shadow-intensity="0.8" exposure="1.05" ar ar-modes="scene-viewer webxr quick-look" interaction-prompt="none">
-<div class="load" slot="progress-bar" id="load">Chargement…</div>
+<model-viewer id="mv" loading="eager" alt="Personnage en 3D" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" shadow-intensity="0.8" exposure="1.05" ar ar-modes="scene-viewer webxr quick-look" interaction-prompt="none">
+<div class="load" slot="progress-bar" id="load"><span id="msg">Chargement…</span></div>
 <button slot="ar-button" id="ar">Voir en grand sur la table</button></model-viewer>
 <script>
 const P=[["daisy","Marie"],["rocker","Julien"],["jojo","Jojo"],["mona","Mona"]];
 const mv=document.getElementById("mv"),pick=document.getElementById("pick"),load=document.getElementById("load");
 function show(f,push){
   const p=P.find(x=>x[0]===f)||P[0];
-  load.style.display="flex";
-  mv.src=p[0]+".glb";mv.alt=p[1]+" en 3D";
+  load.style.display="flex";msg.textContent="Chargement…";clearTimeout(timer);
+  timer=setTimeout(()=>fail("Ça prend du temps… Vérifie la connexion internet."),45000);
+  mv.src=p[0]+".glb?v=2";mv.alt=p[1]+" en 3D";
   mv.resetTurntableRotation&&mv.resetTurntableRotation();
   document.getElementById("name").textContent=p[1];
   document.title=p[1]+" ♥";
   [...pick.children].forEach(b=>b.classList.toggle("on",b.dataset.f===p[0]));
   try{localStorage.setItem("kanard",p[0])}catch(e){}
 }
-mv.addEventListener("load",()=>load.style.display="none");
+const msg=document.getElementById("msg");let timer;
+function fail(t){msg.innerHTML=t+'<br><br><button onclick="location.reload()">Réessayer</button>';}
+mv.addEventListener("progress",e=>{const v=Math.round(e.detail.totalProgress*100);if(v<100)msg.textContent="Chargement… "+v+" %";});
+mv.addEventListener("load",()=>{clearTimeout(timer);load.style.display="none";});
+mv.addEventListener("error",e=>{clearTimeout(timer);fail("Le modèle n’a pas pu s’afficher.");});
 P.forEach(([f,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.f=f;b.onclick=()=>show(f,true);pick.appendChild(b);});
 let s=null;try{s=localStorage.getItem("kanard")}catch(e){}
 show("mona");
