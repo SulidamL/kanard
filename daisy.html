@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kanård ♥</title>
-<script>try{const r=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{get:()=>Math.min(r,2),configurable:true})}catch(e){}</script>
+<script>try{const r=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{get:()=>Math.min(r,1.5),configurable:true})}catch(e){}</script>
 <script type="module" src="model-viewer.min.js?v=2"></script>
 <style>html,body{margin:0;height:100%;background:#fdf8f3;font-family:system-ui,sans-serif;overflow:hidden}
 model-viewer{width:100vw;height:100dvh;--poster-color:transparent}
@@ -27,7 +27,7 @@ function show(f,push){
   if(cur===p[0])return;cur=p[0];
   load.style.display="flex";msg.textContent="Chargement…";clearTimeout(timer);
   timer=setTimeout(()=>fail("Ça prend du temps… Vérifie la connexion internet."),45000);
-  mv.src=p[0]+".glb?v=3";mv.alt=p[1]+" en 3D";
+  mv.src=p[0]+".glb?v=4";mv.alt=p[1]+" en 3D";
   mv.resetTurntableRotation&&mv.resetTurntableRotation();
   document.getElementById("name").textContent=p[1];
   document.title=p[1]+" ♥";
@@ -42,5 +42,6 @@ mv.addEventListener("error",e=>{clearTimeout(timer);fail("Le modèle n’a pas p
 P.forEach(([f,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.f=f;b.onclick=()=>show(f,true);pick.appendChild(b);});
 let s=null;try{s=localStorage.getItem("kanard")}catch(e){}
 show("daisy");
+if(location.search.includes("debug")){const d=document.createElement("div");d.style.cssText="position:fixed;bottom:8px;left:8px;font:12px monospace;color:#555;z-index:9";document.body.appendChild(d);let n=0,t=performance.now();(function c(){n++;const x=performance.now();if(x-t>=1000){d.textContent=n+" img/s · x"+devicePixelRatio;n=0;t=x}requestAnimationFrame(c)})()}
 </script>
 </body></html>
