@@ -2,7 +2,6 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kanård ♥</title>
 <script>try{const r=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{get:()=>Math.min(r,2),configurable:true})}catch(e){}</script>
-<script type="module" src="model-viewer.min.js?v=2"></script>
 <style>html,body{margin:0;height:100%;background:#fdf8f3;font-family:system-ui,sans-serif;overflow:hidden}
 model-viewer{position:fixed;top:0;left:0;width:100%;height:100%;--poster-color:transparent}
 .top{position:fixed;top:12px;left:0;right:0;text-align:center;z-index:2}
@@ -13,11 +12,58 @@ model-viewer{position:fixed;top:0;left:0;width:100%;height:100%;--poster-color:t
 .pick button.on{background:#d04052;color:#fff}
 .load{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:#a07c7c;font-size:15px;text-align:center;padding:0 30px}
 .load button{border:0;border-radius:999px;background:#d04052;color:#fff;font-size:15px;font-weight:600;padding:9px 18px}</style></head>
-<body><div style="position:fixed;bottom:6px;right:10px;font:11px system-ui;color:#c9b8b8;z-index:9">v8</div>
+<body><div style="position:fixed;bottom:6px;right:10px;font:11px system-ui;color:#c9b8b8;z-index:9" id="ver">v9</div>
+<canvas id="fc" style="position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none"></canvas>
 <div class="top"><div class="n"><b id="name"></b> <span>♥</span></div>
 <div class="pick" id="pick"></div></div>
 <model-viewer id="mv" loading="eager" alt="Personnage en 3D" camera-controls touch-action="none" disable-pan disable-tap camera-orbit="0deg 80deg auto" min-camera-orbit="auto 5deg 60%" max-camera-orbit="auto 175deg 110%" interpolation-decay="80" auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" exposure="1.05" interaction-prompt="none">
 <div class="load" slot="progress-bar" id="load"><span id="msg">Chargement…</span></div></model-viewer>
+
+<script>
+const IMG=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||location.search.includes("img");
+if(!IMG){const sc=document.createElement("script");sc.type="module";sc.src="model-viewer.min.js?v=2";document.head.appendChild(sc);}
+else{document.getElementById("mv").style.display="none";addEventListener("DOMContentLoaded",()=>{const l=document.getElementById("load");l.style.zIndex=3;document.body.appendChild(l);});document.getElementById("ver").textContent="v9i";}
+const FV={NY:48,NP:5,P0:2,cv:document.getElementById("fc"),imgs:null,f:null,yaw:0,pit:2,zoom:1,last:0,idle:0,tok:0};
+FV.load=function(f){
+  const t=++FV.tok;FV.f=f;FV.yaw=0;FV.pit=FV.P0;FV.zoom=1;FV.imgs=[];let ok=0;const L=document.getElementById("load"),M=document.getElementById("msg");
+  L.style.display="flex";M.textContent="Chargement…";
+  const order=[2,1,3,0,4];
+  const total=FV.NY*FV.NP;let done=0;
+  for(let p=0;p<FV.NP;p++)FV.imgs[p]=[];
+  const q=[];order.forEach(p=>{for(let y=0;y<FV.NY;y++)q.push([p,y])});
+  let i=0;const PAR=6;
+  function next(){if(t!==FV.tok||i>=q.length)return;const [p,y]=q[i++];const im=new Image();im.onload=()=>{if(t!==FV.tok)return;FV.imgs[p][y]=im;done++;
+      if(p===2){ok++;if(ok<FV.NY)M.textContent="Chargement… "+Math.round(ok*100/FV.NY)+" %";else{L.style.display="none";FV.idle=performance.now()-2000;}}
+      next();};im.onerror=()=>{next()};im.src="frames/"+f+"/"+p+"_"+y+".webp?v=9";}
+  for(let k=0;k<PAR;k++)next();
+};
+FV.get=function(p,y){y=((y%FV.NY)+FV.NY)%FV.NY;let r=FV.imgs[p]&&FV.imgs[p][y];if(!r){r=FV.imgs[2]&&FV.imgs[2][y];}return r;};
+FV.draw=function(){
+  const c=FV.cv,dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+  const g=c.getContext("2d");g.fillStyle="#fdf8f3";g.fillRect(0,0,c.width,c.height);
+  const s=Math.min(W,H-90)*FV.zoom*dpr,x=(c.width-s)/2,y=(c.height-s)/2+40*dpr;
+  const a=Math.floor(FV.yaw),fr=FV.yaw-a,p=Math.round(FV.pit);
+  const i1=FV.get(p,a),i2=FV.get(p,a+1);
+  g.imageSmoothingQuality="high";
+  if(i1){g.globalAlpha=1;g.drawImage(i1,x,y,s,s);}
+  if(i2&&fr>0.02){g.globalAlpha=fr;g.drawImage(i2,x,y,s,s);g.globalAlpha=1;}
+};
+FV.loop=function(t){const dt=Math.min(100,t-(FV.last||t));FV.last=t;
+  if(!FV.drag&&t-FV.idle>1500)FV.yaw+=dt/1000*20/(360/FV.NY);
+  FV.draw();requestAnimationFrame(FV.loop);};
+if(IMG){const c=FV.cv;c.style.display="block";
+  const pts=new Map();let sx,sy,sy0,sp0,pd0,z0;
+  c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);FV.drag=true;
+    if(pts.size===1){sx=e.clientX;sy=e.clientY;}else if(pts.size===2){const v=[...pts.values()];pd0=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);z0=FV.zoom;}});
+  c.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1){const dx=e.clientX-sx,dy=e.clientY-sy;sx=e.clientX;sy=e.clientY;FV.yaw-=dx/innerWidth*FV.NY*0.9;FV.pit=Math.max(0,Math.min(FV.NP-1,FV.pit-dy/innerHeight*FV.NP*1.4));}
+    else if(pts.size===2){const v=[...pts.values()];const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);FV.zoom=Math.max(0.7,Math.min(2.2,z0*d/pd0));}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size===1){const v=[...pts.values()][0];sx=v[0];sy=v[1];}if(!pts.size){FV.drag=false;FV.idle=performance.now();}};
+  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+  ["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+  requestAnimationFrame(FV.loop);}
+</script>
 <script>
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const P=[["daisy","Marie"],["rocker","Julien"],["jojo","Jojo"],["mona","Mona"]];
@@ -27,9 +73,10 @@ function show(f,push){
   const p=P.find(x=>x[0]===f)||P[0];
   if(cur===p[0])return;cur=p[0];
   load.style.display="flex";msg.textContent="Chargement…";clearTimeout(timer);
+  if(IMG){FV.load(p[0]);}else{
   timer=setTimeout(()=>fail("Ça prend du temps… Vérifie la connexion internet."),45000);
-  mv.src=p[0]+(IOS?"-m":"")+".glb?v=5";mv.alt=p[1]+" en 3D";
-  mv.resetTurntableRotation&&mv.resetTurntableRotation();
+  mv.src=p[0]+".glb?v=5";mv.alt=p[1]+" en 3D";
+  mv.resetTurntableRotation&&mv.resetTurntableRotation();}
   document.getElementById("name").textContent=p[1];
   document.title=p[1]+" ♥";
   [...pick.children].forEach(b=>b.classList.toggle("on",b.dataset.f===p[0]));
@@ -37,7 +84,7 @@ function show(f,push){
 }
 const msg=document.getElementById("msg");let timer;
 function fail(t){msg.innerHTML=t+'<br><br><button onclick="location.reload()">Réessayer</button>';load.style.display="flex";}
-setTimeout(()=>{if(!customElements.get("model-viewer"))fail("Le lecteur 3D ne démarre pas. Mets à jour ton téléphone (Réglages → Général → Mise à jour logicielle).");
+if(!IMG)setTimeout(()=>{if(!customElements.get("model-viewer"))fail("Le lecteur 3D ne démarre pas. Mets à jour ton téléphone (Réglages → Général → Mise à jour logicielle).");
  else{const c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))fail("La 3D est désactivée sur ce navigateur.");}},8000);
 mv.addEventListener("load",()=>{const c=mv.shadowRoot&&mv.shadowRoot.querySelector("canvas");if(c)c.addEventListener("webglcontextlost",()=>fail("Le téléphone manque de mémoire pour la 3D. Ferme d’autres onglets puis réessaie."),{once:true});},{once:true});
 mv.addEventListener("progress",e=>{const v=Math.round(e.detail.totalProgress*100);if(v<100)msg.textContent="Chargement… "+v+" %";});
