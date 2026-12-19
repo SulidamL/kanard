@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kanård ♥</title>
-<script>try{const r=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{get:()=>Math.min(r,1.5),configurable:true})}catch(e){}</script>
+<script>try{const r=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{get:()=>Math.min(r,2),configurable:true})}catch(e){}</script>
 <script type="module" src="model-viewer.min.js?v=2"></script>
 <style>html,body{margin:0;height:100%;background:#fdf8f3;font-family:system-ui,sans-serif;overflow:hidden}
 model-viewer{width:100vw;height:100dvh;--poster-color:transparent}
@@ -13,7 +13,7 @@ model-viewer{width:100vw;height:100dvh;--poster-color:transparent}
 .pick button.on{background:#d04052;color:#fff}
 .load{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:#a07c7c;font-size:15px;text-align:center;padding:0 30px}
 .load button{border:0;border-radius:999px;background:#d04052;color:#fff;font-size:15px;font-weight:600;padding:9px 18px}</style></head>
-<body><div style="position:fixed;bottom:6px;right:10px;font:11px system-ui;color:#c9b8b8;z-index:9">v6</div>
+<body><div style="position:fixed;bottom:6px;right:10px;font:11px system-ui;color:#c9b8b8;z-index:9">v7</div>
 <div class="top"><div class="n"><b id="name"></b> <span>♥</span></div>
 <div class="pick" id="pick"></div></div>
 <model-viewer id="mv" loading="eager" alt="Personnage en 3D" camera-controls touch-action="none" disable-pan disable-tap camera-orbit="0deg 80deg auto" min-camera-orbit="auto 5deg 60%" max-camera-orbit="auto 175deg 110%" interpolation-decay="80" auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" exposure="1.05" interaction-prompt="none">
@@ -27,7 +27,7 @@ function show(f,push){
   if(cur===p[0])return;cur=p[0];
   load.style.display="flex";msg.textContent="Chargement…";clearTimeout(timer);
   timer=setTimeout(()=>fail("Ça prend du temps… Vérifie la connexion internet."),45000);
-  mv.src=p[0]+".glb?v=4";mv.alt=p[1]+" en 3D";
+  mv.src=p[0]+".glb?v=5";mv.alt=p[1]+" en 3D";
   mv.resetTurntableRotation&&mv.resetTurntableRotation();
   document.getElementById("name").textContent=p[1];
   document.title=p[1]+" ♥";
